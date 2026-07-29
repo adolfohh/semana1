@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CETEA - Clase Semana 01: Inverter y Electricidad HVAC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Azeret+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+/* 1. CONFIGURACIÓN BASE Y RESET */
+* {
+  box-sizing: border-box;
+}
+
+p {
+  margin: 0;
+  margin-bottom: 12px;
+}
+
+body {
+  background-color: #0b0f19;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px 0;
+  place-items: center;
+}
+
+.slide-container {
+  align-items: flex-start;
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', sans-serif;
+  height: 720px;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 50px 60px 40px 60px;
+  position: relative;
+  width: 1280px;
+}
+
+/* FONDO TÉCNICO DE RED / MALLA */
+.slide-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.06) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.slide-container > * {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+/* 2. TYPOGRAPHY */
+h1, h2, h3, h4 {
+  color: #f8fafc;
+  font-family: 'Montserrat', sans-serif;
+  margin: 0;
+}
+
+h1 {
+  font-size: 50px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.slide-container .slide-title {
+  color: #f8fafc;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  text-align: left;
+  width: 100%;
+  border-left: 6px solid #38bdf8;
+  padding-left: 18px;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slide-container .slide-title span {
+  color: #fbbf24;
+  font-size: 16px;
+  font-family: 'Azeret Mono', monospace;
+  font-weight: 700;
+  background: rgba(251, 191, 36, 0.1);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+p, li, td, th {
+  color: #cbd5e1;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+strong {
+  color: #f8fafc;
+}
+
+.subtitle {
+  color: #94a3b8;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.content-area {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+/* 3. LAYOUT DEFINITIONS */
+.title-layout {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  gap: 15px;
+}
+
+.title-layout h1 {
+  font-size: 52px;
+  color: #f8fafc;
+}
+
+.title-layout h1 span {
+  color: #38bdf8;
+}
+
+.badge-cetea {
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.info-bar {
+  display: flex;
+  gap: 25px;
+  margin-top: 15px;
+  background: #1e293b;
+  padding: 12px 25px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  font-size: 15px;
+  color: #cbd5e1;
+}
+
+.info-bar i {
+  color: #fbbf24;
+  margin-right: 6px;
+}
+
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
+  width: 100%;
+  align-items: center;
+}
+
+.two-column.tiled {
+  align-items: stretch;
+}
+
+.two-column.tiled > div {
+  background-color: #121b2e;
+  border-radius: 12px;
+  border: 1px solid #1e293b;
+  padding: 24px;
+}
+
+.two-column.tiled h3 {
+  color: #38bdf8;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.image-wrapper {
+  border-radius: 12px;
+  border: 2px solid #334155;
+  height: 380px;
+  overflow: hidden;
+  width: 100%;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+.image-wrapper img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.image-wrapper.contain img {
+  object-fit: contain;
+  background-color: #090d16;
+}
+
+.tiled-content {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.tile {
+  background-color: #121b2e;
+  border-radius: 12px;
+  border: 1px solid #1e293b;
+  border-bottom: 4px solid #38bdf8;
+  flex: 1;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tile .icon {
+  color: #fbbf24;
+  font-size: 34px;
+  margin-bottom: 15px;
+}
+
+.tile h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  color: #f8fafc;
+}
+
+.tile p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Bullet list */
+.bullet-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bullet-list li {
+  position: relative;
+  padding-left: 28px;
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+
+.bullet-list li i {
+  position: absolute;
+  left: 0;
+  top: 3px;
+  color: #38bdf8;
+  font-size: 16px;
+}
+
+.bullet-list li strong {
+  color: #fbbf24;
+}
+
+/* Table */
+.table-layout {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.table-layout table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-layout th,
+.table-layout td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #1e293b;
+  font-size: 15px;
+}
+
+.table-layout th {
+  background-color: #121b2e;
+  color: #38bdf8;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+}
+
+.table-layout td {
+  background-color: #0f172a;
+}
+
+/* Formual Box */
+#formula-container {
+  background: #121b2e;
+  border: 1px solid #38bdf8;
+  border-radius: 10px;
+  padding: 18px 25px;
+  margin: 15px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+math {
+  font-size: 26px;
+  color: #fbbf24;
+}
+
+/* Highlight number */
+.highlight-numbers-layout {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.highlight-numbers-layout .number-box {
+  background: #121b2e;
+  border: 2px solid #fbbf24;
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+  flex: 0 0 35%;
+}
+
+.highlight-numbers-layout .number {
+  font-size: 80px;
+  font-weight: 800;
+  color: #fbbf24;
+  font-family: 'Montserrat', sans-serif;
+  line-height: 1;
+}
+
+.highlight-numbers-layout .number-label {
+  font-size: 18px;
+  color: #f8fafc;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+/* Timeline */
+.timeline-layout {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+}
+
+.timeline-layout .timeline-line {
+  position: absolute;
+  top: 25px;
+  left: 5%;
+  right: 5%;
+  height: 4px;
+  background-color: #1e293b;
+  z-index: 0;
+}
+
+.timeline-item {
+  width: 23%;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.timeline-item .dot {
+  width: 50px;
+  height: 50px;
+  background-color: #121b2e;
+  border: 4px solid #38bdf8;
+  border-radius: 50%;
+  margin: 0 auto 15px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.timeline-item h3 {
+  color: #fbbf24;
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.timeline-item p {
+  font-size: 14px;
+}
+
+/* Section Title */
+.section-title-layout {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+}
+
+.section-title-layout h2 {
+  font-size: 52px;
+  color: #f8fafc;
+  margin-bottom: 15px;
+}
+
+.section-title-layout hr {
+  background-color: #38bdf8;
+  border: none;
+  height: 5px;
+  margin: 20px auto;
+  width: 120px;
+}
+
+.slide-footer {
+  border-top: 1px solid #1e293b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  font-size: 12px;
+  color: #64748b;
+  width: 100%;
+}
+
+.slide-footer .logo {
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 1px;
+}
+    </style>
+</head>
+<body>
+
+<!-- SLIDE 1: PORTADA OFICIAL CETEA -->
+<div class="slide-container" id="slide1">
+    <div class="title-layout">
+        <span class="badge-cetea">CENTRO TECNOLÓGICO DE ESPECIALIDADES AUTOMOTRICES</span>
+        <h1>Módulo: Sistemas de Refrigeración y<br><span>Enfriamiento Doméstico</span></h1>
+        <p class="subtitle">Manual Didáctico Diario • Clase Teórica y Práctica de Taller (Semana 01)</p>
+        <div class="info-bar">
+            <span><i class="fa-solid fa-user-tie"></i> Instructor: ing. Adolfo Guillermo Hernández H.</span>
+            <span><i class="fa-solid fa-clock"></i> Horario: 7:00 AM – 2:00 PM</span>
+            <span><i class="fa-solid fa-location-dot"></i> Tuxtla Gutiérrez, Chiapas</span>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUUXTLA</span>
+        <span>Módulo de Refrigeración • Semana 01</span>
+    </div>
+</div>
+
+<!-- SLIDE 2: SECCIÓN UNIDAD 1 -->
+<div class="slide-container" id="slide2">
+    <div class="section-title-layout">
+        <span class="badge-cetea">BLOQUE MATUTINO (7:00 AM – 10:00 AM)</span>
+        <h2>UNIDAD 1: Introducción y Fundamentos del Sistema Inverter</h2>
+        <hr>
+        <p class="subtitle">Modulación de frecuencia, eficiencia SEER/BTU, ventajas y refrigerantes ecológicos.</p>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 1: Sistemas Inverter</span>
+    </div>
+</div>
+
+<!-- SLIDE 3: 1.1 INVERTER VS CONVENCIONAL -->
+<div class="slide-container" id="slide3">
+    <h2 class="slide-title">1.1 Inverter vs Convencional <span>Modulación Hz</span></h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p>La diferencia principal radica en la manera de controlar la velocidad y esfuerzo del compresor:</p>
+                <div class="bullet-list">
+                    <ul>
+                        <li><i class="fa-solid fa-toggle-off"></i><strong>Sistema Convencional (On/Off):</strong> Opera a frecuencia fija (60 Hz). El compresor arranca al 100% de capacidad y se apaga por completo al alcanzar la temperatura objetivo, generando picos de consumo (LRA).</li>
+                        <li><i class="fa-solid fa-wave-square"></i><strong>Sistema Inverter (VFD):</strong> Modula la frecuencia eléctrica (20 Hz a 120 Hz) ajustando progresivamente las RPM del compresor sin apagarlo.</li>
+                        <li><i class="fa-solid fa-shield-heart"></i><strong>Impacto Mecánico:</strong> Reduce el desgaste de rodamientos y evita arranques bruscos en seco.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="image-wrapper contain">
+                <img src="Gemini_Generated_Image_h80257h80257h802.png" alt="Gráfico de consumo Inverter vs Convencional">
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 1.1 • Modulación de Frecuencia</span>
+    </div>
+</div>
+
+<!-- SLIDE 4: 1.2 EFICIENCIA ENERGÉTICA SEER Y BTU -->
+<div class="slide-container" id="slide4">
+    <h2 class="slide-title">1.2 Eficiencia Energética <span>SEER y BTU</span></h2>
+    <div class="content-area">
+        <div class="two-column highlight-numbers-layout">
+            <div class="number-box">
+                <div class="number">SEER</div>
+                <div class="number-label">Seasonal Energy Efficiency Ratio</div>
+                <p style="font-size: 13px; color: #94a3b8; margin-top: 10px;">Relación entre BTU removidos y Watts consumidos por hora.</p>
+            </div>
+            <div>
+                <p><strong>Entendiendo las Unidades Térmicas y de Consumo:</strong></p>
+                <div class="bullet-list">
+                    <ul>
+                        <li><i class="fa-solid fa-fire-flame-curved"></i><strong>1 BTU (British Thermal Unit):</strong> Cantidad de calor requerida para elevar 1°F a 1 libra de agua.</li>
+                        <li><i class="fa-solid fa-snowflake"></i><strong>1 Tonelada de Refrigeración (TR):</strong> Equivale a <strong>12,000 BTU/h</strong>.</li>
+                        <li><i class="fa-solid fa-chart-line"></i><strong>Regla de SEER:</strong> Un equipo SEER 18 consume hasta un 40% menos energía eléctrica que un equipo SEER 12 en la misma temporada climática.</li>
+                    </ul>
+                </div>
+                <div id="formula-container">
+                    <math display="math">
+                        <mi>S</mi><mi>E</mi><mi>E</mi><mi>R</mi>
+                        <mo>=</mo>
+                        <mfrac>
+                            <mrow><mtext>BTU Extraídos en Temporada</mtext></mrow>
+                            <mrow><mtext>Vatios-Hora Consumidos</mtext></mrow>
+                        </mfrac>
+                    </math>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 1.2 • Rendimiento Energético</span>
+    </div>
+</div>
+
+<!-- SLIDE 5: 1.3 VENTAJAS Y LIMITACIONES -->
+<div class="slide-container" id="slide5">
+    <h2 class="slide-title">1.3 Ventajas y Limitaciones <span>Análisis Técnico</span></h2>
+    <div class="content-area">
+        <div class="two-column tiled">
+            <div>
+                <h3><i class="fa-solid fa-circle-check" style="color: #22c55e;"></i> Ventajas del Minisplit Inverter</h3>
+                <div class="bullet-list">
+                    <ul>
+                        <li><i class="fa-solid fa-bolt"></i><strong>Ahorro Energético:</strong> Entre 30% y 60% en recibos de luz continuos.</li>
+                        <li><i class="fa-solid fa-temperature-arrow-down"></i><strong>Confort Térmico:</strong> Mantiene la temperatura con variación de apenas ±0.5°C.</li>
+                        <li><i class="fa-solid fa-volume-xmark"></i><strong>Bajo Nivel de Ruido:</strong> Operación ultra silenciosa al no forzar el compresor.</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <h3><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Limitaciones y Desafíos</h3>
+                <div class="bullet-list">
+                    <ul>
+                        <li><i class="fa-solid fa-microchip"></i><strong>Sensibilidad Eléctrica:</strong> Placas vulnerables a variaciones de voltaje sin tierra física.</li>
+                        <li><i class="fa-solid fa-wrench"></i><strong>Mantenimiento Especializado:</strong> Requiere técnicos capacitados con herramental True RMS.</li>
+                        <li><i class="fa-solid fa-hand-holding-dollar"></i><strong>Costo Inicial:</strong> Inversión de compra 20-35% superior a un equipo On/Off.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 1.3 • Diagnóstico de Mercado</span>
+    </div>
+</div>
+
+<!-- SLIDE 6: 1.4 NORMATIVAS Y REFRIGERANTES -->
+<div class="slide-container" id="slide6">
+    <h2 class="slide-title">1.4 Refrigerantes y Normas <span>R410A / R32 / R290</span></h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <div class="table-layout">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Refrigerante</th>
+                                <th>Clasificación</th>
+                                <th>Presión Trabajo (Baja)</th>
+                                <th>Aceite Compatible</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>R-410A</strong></td>
+                                <td>A1 (No inflamable)</td>
+                                <td>118 - 125 PSI</td>
+                                <td>Sintético POE</td>
+                            </tr>
+                            <tr>
+                                <td><strong>R-32</strong></td>
+                                <td>A2L (Ligeramente Inflamable)</td>
+                                <td>120 - 130 PSI</td>
+                                <td>POE Especial</td>
+                            </tr>
+                            <tr>
+                                <td><strong>R-290</strong> (Propano)</td>
+                                <td>A3 (Alta Inflamabilidad)</td>
+                                <td>65 - 75 PSI</td>
+                                <td>Mineral / Alquilbenceno</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="font-size: 14px; margin-top: 12px; color: #94a3b8;">*Protocolo de Montreal y Enmienda de Kigali exigen sustitución gradual de HFC por refrigerantes de bajo PCA (GWP).</p>
+            </div>
+            <div class="image-wrapper contain">
+                <img src="2.png" alt="Cilindros de refrigerantes ecológicos HVAC">
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 1.4 • Seguridad e Impacto Ambiental</span>
+    </div>
+</div>
+
+<!-- SLIDE 7: SECCIÓN UNIDAD 6 -->
+<div class="slide-container" id="slide7">
+    <div class="section-title-layout">
+        <span class="badge-cetea">BLOQUE VESPERTINO (11:00 AM – 2:00 PM)</span>
+        <h2>UNIDAD 6: Electricidad para Técnicos de Climatización</h2>
+        <hr>
+        <p class="subtitle">Ley de Ohm, circuitos serie/paralelo, capacitores, relevadores y fusibles en taller.</p>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 6: Electricidad Aplicada</span>
+    </div>
+</div>
+
+<!-- SLIDE 8: 6.1.1 LEY DE OHM EN HVAC -->
+<div class="slide-container" id="slide8">
+    <h2 class="slide-title">6.1.1 Ley de Ohm Aplicada <span>Fórmulas de Campo</span></h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p>Ecuación fundamental para diagnosticar fallas en bobinas de compresor y consumo de potencia:</p>
+                <div id="formula-container">
+                    <math display="math">
+                        <mi>V</mi><mo>=</mo><mi>I</mi><mo>×</mo><mi>R</mi>
+                        <mspace width="2em"/>
+                        <mi>P</mi><mo>=</mo><mi>V</mi><mo>×</mo><mi>I</mi>
+                    </math>
+                </div>
+                <div class="bullet-list">
+                    <ul>
+                        <li><i class="fa-solid fa-bolt"></i><strong>Voltaje (V):</strong> Fuerza eléctrica de suministro (127V o 220V AC).</li>
+                        <li><i class="fa-solid fa-gauge-high"></i><strong>Corriente (I):</strong> Flujo de electrones medido en Amperios (A) con la pinza amperimétrica.</li>
+                        <li><i class="fa-solid fa-omega"></i><strong>Resistencia (R):</strong> Oposición medida en Ohmios (Ω) en los devanados del motor.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="image-wrapper contain">
+                <img src="3.png" alt="Triángulo Ley de Ohm V I R">
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 6.1.1 • Diagnóstico Eléctrico</span>
+    </div>
+</div>
+
+<!-- SLIDE 9: CIRCUITOS SERIE Y PARALELO -->
+<div class="slide-container" id="slide9">
+    <h2 class="slide-title">Circuitos Serie y Paralelo <span>Comportamiento</span></h2>
+    <div class="content-area">
+        <div class="two-column tiled">
+            <div>
+                <h3><i class="fa-solid fa-link"></i> Circuito en Serie</h3>
+                <p>La corriente (I) es la misma en todo el camino. El voltaje total se divide entre las cargas.</p>
+                <div class="bullet-list" style="margin-top: 10px;">
+                    <ul>
+                        <li><i class="fa-solid fa-shield"></i><strong>Aplicación HVAC:</strong> Elementos de seguridad (Protector térmico, presostatos y fusibles) van siempre en <strong>SERIE</strong>. Si uno abre, todo el circuito se apaga.</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <h3><i class="fa-solid fa-code-fork"></i> Circuito en Paralelo</h3>
+                <p>El voltaje (V) es igual en todas las ramas. La corriente total es la suma de cada rama.</p>
+                <div class="bullet-list" style="margin-top: 10px;">
+                    <ul>
+                        <li><i class="fa-solid fa-plug"></i><strong>Aplicación HVAC:</strong> Las cargas de fuerza (Compresor, Motor condensador, Motor evaporador) se conectan en <strong>PARALELO</strong> a la red principal.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 6.1.1 • Análisis de Circuitos</span>
+    </div>
+</div>
+
+<!-- SLIDE 10: 6.2.1 CAPACITORES EN CLIMATIZACIÓN -->
+<div class="slide-container" id="slide10">
+    <h2 class="slide-title">6.2.1 Capacitores <span>Marcha vs Arranque</span></h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p>Almacenan energía para desfasar la corriente y crear el campo magnético giratorio en motores monofásicos:</p>
+                <div class="bullet-list">
+                    <ul>
+                        <li><i class="fa-solid fa-rotate-right"></i><strong>Capacitor de Marcha (Run Capacitor):</strong> Permanece conectado todo el tiempo. Típicamente de 15 µF a 60 µF (aluminio).</li>
+                        <li><i class="fa-solid fa-rocket"></i><strong>Capacitor de Arranque (Start Capacitor):</strong> Solo entra de 1 a 3 segundos (30 a 300 µF, bote negro de baquelita) acompañado de un relé potencial/PTC.</li>
+                        <li><i class="fa-solid fa-triangle-exclamation"></i><strong>Tolerancia Crítica:</strong> Reemplazar si se desvía más del ±5% del valor nominal impreso.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="image-wrapper">
+                <img src="4.png" alt="Medición de capacitor con multímetro en microfaradios">
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 6.2.1 • Capacitores y Capacímetro</span>
+    </div>
+</div>
+
+<!-- SLIDE 11: 6.2.2 RELEVADORES (RELÉS) -->
+<div class="slide-container" id="slide11">
+    <h2 class="slide-title">6.2.2 Relevadores / Relés <span>Control e Inducción</span></h2>
+    <div class="content-area">
+        <div class="tiled-content">
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-magnet"></i></div>
+                <h3>La Bobina de Control</h3>
+                <p>Al recibir bajo voltaje (12VDC o 24VAC), crea un campo electromagnético que atrae la armadura móvil.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-arrows-split-up-and-left"></i></div>
+                <h3>Contactos N.O. y N.C.</h3>
+                <p>Normalmente Abierto (NO) para encender compresores/fuerza. Normalmente Cerrado (NC) para conmutar funciones.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-vial-circle-check"></i></div>
+                <h3>Diagnóstico con Multímetro</h3>
+                <p>Medir resistencia de bobina (debe marcar Ohmios, nunca OL) y verificar continuidad de contactos de fuerza (0.0 Ω al activar).</p>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 6.2.2 • Relevadores de Control</span>
+    </div>
+</div>
+
+<!-- SLIDE 12: 6.2.3 FUSIBLES Y PROTECCIONES -->
+<div class="slide-container" id="slide12">
+    <h2 class="slide-title">6.2.3 Fusibles y Protecciones <span>Línea de Defensa</span></h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div class="bullet-list">
+                <ul>
+                    <li><i class="fa-solid fa-burst"></i><strong>Fusibles de Cristal / Cerámica:</strong> Abren el circuito ante cortocircuitos por sobrecorriente. Mapeo típico en tarjetas electrónicas (3.15A / 5A).</li>
+                    <li><i class="fa-solid fa-shield-virus"></i><strong>Varistor (MOV):</strong> Protege contra picos de voltaje (rayos/red). Se pone en corto intencional para fundir el fusible y salvar el microprocesador.</li>
+                    <li><i class="fa-solid fa-temperature-high"></i><strong>Termistores NTC / PTC:</strong> Modifican su resistencia con el calor para censar aire, tubería o limitar corrientes de inrush.</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="5.png" alt="Componentes de protección eléctrica tarjetas HVAC">
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Unidad 6.2.3 • Componentes de Seguridad</span>
+    </div>
+</div>
+
+<!-- SLIDE 13: DESARROLLO DE PRÁCTICA DE TALLER -->
+<div class="slide-container" id="slide13">
+    <h2 class="slide-title">Práctica Guiada en Taller <span>11:00 AM – 2:00 PM</span></h2>
+    <div class="content-area">
+        <div class="timeline-layout">
+            <div class="timeline-line"></div>
+            <div class="timeline-item">
+                <div class="dot">1</div>
+                <h3>Voltaje AC</h3>
+                <p>Medición de voltaje de entrada L1-N / L1-L2 con multímetro True RMS.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="dot">2</div>
+                <h3>Continuidad</h3>
+                <p>Verificación de arneses, fusibles y contactos de relés sin energía en placa.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="dot">3</div>
+                <h3>Bobinas Motor</h3>
+                <p>Cálculo de resistencia C, R, S en compresor utilizando la Ley de Ohm.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="dot">4</div>
+                <h3>Capacitores</h3>
+                <p>Prueba de microfaradios (µF) y descarte de fuga de dieléctrico.</p>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Módulos de Práctica Presencial</span>
+    </div>
+</div>
+
+<!-- SLIDE 14: Q&A Y EVALUACIÓN FINAL -->
+<div class="slide-container" id="slide14">
+    <div class="section-title-layout">
+        <h2 style="font-size: 56px; color: #fbbf24;">¡Preguntas y Evaluación!</h2>
+        <p class="subtitle" style="max-width: 800px; margin-top: 15px;">Demuestra lo aprendido hoy en el taller. El conocimiento teórico se consolida con la práctica constante y el uso adecuado del herramental de medición.</p>
+        <div style="background: #121b2e; border: 1px dashed #38bdf8; border-radius: 12px; padding: 20px 30px; margin-top: 25px; display: inline-block;">
+            <p style="color: #38bdf8; font-weight: 700; font-size: 18px; margin: 0;"><i class="fa-solid fa-list-check"></i> CETEA • Registro de Avance Semanal 01</p>
+            <p style="color: #94a3b8; font-size: 14px; margin-top: 5px;">Prof. Adolfo Guillermo Hernández Hernández • Tuxtla Gutiérrez, Chiapas</p>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <span class="logo">CETEA TUXTLA</span>
+        <span>Fin de la Sesión Teórico-Práctica</span>
+    </div>
+</div>
+
+</body>
+</html>
+```eof
+
+¡He diseñado la presentación exacta para tu clase de hoy en el **CETEA** (Centro Tecnológico de Especialidades Automotrices)! 
+
+Esta presentación cubre estrictamente la carta descriptiva y el avance semanal de la **Semana 01** del módulo de *Sistemas de Refrigeración y Enfriamiento Doméstico*, redactada a tu nombre (Prof. Adolfo Guillermo Hernández Hernández) y ambientada en Tuxtla Gutiérrez, Chiapas.
+
+### Resumen del Contenido Generado en las Diapositivas:
+1. **Portada Oficial CETEA:** Con tus datos de instructor, horario (7:00 AM - 2:00 PM), fecha y sede.
+2. **Bloque 1 (7:00 AM – 10:00 AM) - Unidad 1: Inverter:**
+   * **1.1 Inverter vs Convencional:** Explicación técnica de la modulación de frecuencia (Hz), picos LRA y esfuerzo mecánico.
+   * **1.2 Eficiencia SEER y BTU:** Definición técnica de BTU, conversión de Toneladas de Refrigeración y fórmula MathML de SEER.
+   * **1.3 Ventajas y Limitaciones:** Ahorro energético del 30-60%, confort térmico y sensibilidad de placas electrónicas a picos de voltaje.
+   * **1.4 Normativas y Refrigerantes:** Comparativa completa (R410A, R32 y R290) en presiones de baja, aceites sintéticos (POE) e inflamabilidad.
+3. **Bloque 2 (11:00 AM – 2:00 PM) - Unidad 6: Electricidad Aplicada:**
+   * **6.1.1 Ley de Ohm:** Triángulo de Ohm, ecuaciones MathML ($V=I \times R$, $P=V \times I$) y su aplicación en la medición de bobinas de compresor.
+   * **Circuitos Serie vs Paralelo:** Comportamiento del voltaje y corriente en protecciones (serie) y cargas de fuerza (paralelo).
+   * **6.2.1 Capacitores:** Diferencia entre capacitor de marcha (Run) y arranque (Start), tolerancias y técnica de descarte con capacímetro.
+   * **6.2.2 Relevadores (Relés):** Funcionamiento electromagnético, contactos N.O. / N.C. y pruebas con multímetro.
+   * **6.2.3 Protecciones:** Diagnóstico de fusibles, varistores (MOV) y termistores NTC/PTC.
+4. **Guía Paso a Paso del Taller (11:00 AM - 2:00 PM):**
+   * Medición de voltaje AC, prueba de continuidad, cálculo de resistencia en bornes C, R, S del compresor y prueba de microfaradios ($\mu\text{F}$).
+
+¡Mucho éxito en tu jornada de clases de hoy con los técnicos en Tuxtla Gutiérrez! Si necesitas ajustar alguna dinámica o agregar más ejemplos, avísame.
